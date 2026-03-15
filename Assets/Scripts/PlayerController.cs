@@ -10,6 +10,8 @@ public class PlayerController : MonoBehaviour
     void Start()
     {
         MoveAction.Enable();
+        //QualitySettings.vSyncCount = 0;
+//Application.targetFrameRate = 10;
     }
 
     void Update()
@@ -17,7 +19,7 @@ public class PlayerController : MonoBehaviour
         Vector2 move = MoveAction.ReadValue<Vector2>();
         Debug.Log(move);
 
-        Vector2 position = (Vector2)transform.position + move * 0.1f;
+        Vector2 position = (Vector2)transform.position + move * 3.0f * Time.deltaTime;
         transform.position = position;
     }
 }
