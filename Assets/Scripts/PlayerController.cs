@@ -17,31 +17,58 @@ public class PlayerController : MonoBehaviour
     public int maxHealth = 5;
     private int currentHealth = 1;
 
-    // 👇 PROPRIEDADE (IMPORTANTE)
     public int health { get { return currentHealth; } }
 
-    void Start()
-    {
-        MoveAction.Enable();
-        rigidbody2d = GetComponent<Rigidbody2D>();
+    // 👇 NOVO (invencibilidade)
+    public float timeInvincible = 2.0f;
+    bool isInvincible;
+    float damageCooldown;
 
-        // currentHealth = maxHealth; // (mantido comentado para teste)
-    }
+void Start()
+{
+    MoveAction.Enable();
+    rigidbody2d = GetComponent<Rigidbody2D>();
 
+    Debug.Log(currentHealth + "/" + maxHealth);
+
+    // currentHealth = maxHealth;
+}
     void Update()
     {
         move = MoveAction.ReadValue<Vector2>();
+
+        // 👇 controla o tempo de invencibilidade
+        if (isInvincible)
+        {
+            damageCooldown -= Time.deltaTime;
+
+            if (damageCooldown < 0)
+            {
+                isInvincible = false;
+            }
+        }
     }
 
     void FixedUpdate()
     {
-        Vector2 position = rigidbody2d.position + move * speed * Time.fixedDeltaTime;
+        Vector2 position = (Vector2)rigidbody2d.position + move * speed * Time.deltaTime;
         rigidbody2d.MovePosition(position);
     }
 
-    // FUNÇÃO DE VIDA
     public void ChangeHealth(int amount)
     {
+        // 👇 só aplica invencibilidade quando leva dano
+        if (amount < 0)
+        {
+            if (isInvincible)
+            {
+                return;
+            }
+
+            isInvincible = true;
+            damageCooldown = timeInvincible;
+        }
+
         currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
         Debug.Log(currentHealth + "/" + maxHealth);
     }
