@@ -19,30 +19,32 @@ public class PlayerController : MonoBehaviour
 
     public int health { get { return currentHealth; } }
 
-    // 👇 NOVO (invencibilidade)
+    // INVENCIBILIDADE
     public float timeInvincible = 2.0f;
     bool isInvincible;
     float damageCooldown;
 
-void Start()
-{
-    MoveAction.Enable();
-    rigidbody2d = GetComponent<Rigidbody2D>();
+    void Start()
+    {
+        MoveAction.Enable();
+        rigidbody2d = GetComponent<Rigidbody2D>();
 
-    Debug.Log(currentHealth + "/" + maxHealth);
+        // ✅ proteção contra erro se UI ainda não existir
+        if (UIHandler.instance != null)
+        {
+            UIHandler.instance.SetHealthValue(currentHealth / (float)maxHealth);
+        }
+    }
 
-    // currentHealth = maxHealth;
-}
     void Update()
     {
         move = MoveAction.ReadValue<Vector2>();
 
-        // 👇 controla o tempo de invencibilidade
         if (isInvincible)
         {
             damageCooldown -= Time.deltaTime;
 
-            if (damageCooldown < 0)
+            if (damageCooldown <= 0)
             {
                 isInvincible = false;
             }
@@ -51,25 +53,27 @@ void Start()
 
     void FixedUpdate()
     {
-        Vector2 position = (Vector2)rigidbody2d.position + move * speed * Time.deltaTime;
+        Vector2 position = rigidbody2d.position + move * speed * Time.fixedDeltaTime;
         rigidbody2d.MovePosition(position);
     }
 
     public void ChangeHealth(int amount)
     {
-        // 👇 só aplica invencibilidade quando leva dano
         if (amount < 0)
         {
             if (isInvincible)
-            {
                 return;
-            }
 
             isInvincible = true;
             damageCooldown = timeInvincible;
         }
 
         currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
-        Debug.Log(currentHealth + "/" + maxHealth);
+
+        // ✅ proteção contra null
+        if (UIHandler.instance != null)
+        {
+            UIHandler.instance.SetHealthValue(currentHealth / (float)maxHealth);
+        }
     }
 }
