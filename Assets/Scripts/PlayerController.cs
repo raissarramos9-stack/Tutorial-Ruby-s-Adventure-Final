@@ -15,25 +15,19 @@ public class PlayerController : MonoBehaviour
 
     // VIDA
     public int maxHealth = 5;
-    int currentHealth;
+    int currentHealth = 1;
 
     void Start()
     {
         MoveAction.Enable();
         rigidbody2d = GetComponent<Rigidbody2D>();
 
-        currentHealth = maxHealth;
+        // currentHealth = maxHealth; // (mantido comentado para teste)
     }
 
     void Update()
     {
         move = MoveAction.ReadValue<Vector2>();
-
-        // TESTE de dano
-        if (Keyboard.current.spaceKey.wasPressedThisFrame)
-        {
-            ChangeHealth(-1);
-        }
     }
 
     void FixedUpdate()
@@ -43,14 +37,9 @@ public class PlayerController : MonoBehaviour
     }
 
     // FUNÇÃO DE VIDA
-    void ChangeHealth(int amount)
+    public void ChangeHealth(int amount)
     {
         currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
         Debug.Log(currentHealth + "/" + maxHealth);
-
-        if (currentHealth <= 0)
-        {
-            Debug.Log("Morreu!");
-        }
     }
 }
