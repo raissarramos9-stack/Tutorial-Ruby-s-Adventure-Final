@@ -15,7 +15,10 @@ public class PlayerController : MonoBehaviour
 
     // VIDA
     public int maxHealth = 5;
-    int currentHealth = 1;
+    private int currentHealth = 1;
+
+    // 👇 PROPRIEDADE (IMPORTANTE)
+    public int health { get { return currentHealth; } }
 
     void Start()
     {
