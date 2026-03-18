@@ -3667,6 +3667,28 @@ MonoBehaviour:
   speed: 3
   vertical: 1
   changeTime: 3
+--- !u!95 &1378422743
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1378422737}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 80512ec5d00989c4d942cdf430d218b3, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &1433240814
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5186,6 +5208,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy
       objectReference: {fileID: 0}
+    - target: {fileID: 9118028863321236290, guid: 40e2d69ebba8c0747a640f926e2d9dc0, type: 3}
+      propertyPath: m_FlipX
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9118028863321236290, guid: 40e2d69ebba8c0747a640f926e2d9dc0, type: 3}
+      propertyPath: m_FlipY
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5193,6 +5223,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2580447838164937416, guid: 40e2d69ebba8c0747a640f926e2d9dc0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1378422738}
+    - targetCorrespondingSourceObject: {fileID: 2580447838164937416, guid: 40e2d69ebba8c0747a640f926e2d9dc0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1378422743}
   m_SourcePrefab: {fileID: 100100000, guid: 40e2d69ebba8c0747a640f926e2d9dc0, type: 3}
 --- !u!1001 &8911622028188889152
 PrefabInstance:
