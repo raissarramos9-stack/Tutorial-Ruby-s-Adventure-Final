@@ -8,18 +8,17 @@ public class PlayerController : MonoBehaviour
     public InputAction MoveAction;
 
     Rigidbody2D rigidbody2d;
+    Animator animator;
+
     Vector2 move;
 
-    // MOVIMENTO
     public float speed = 3.0f;
 
-    // VIDA
     public int maxHealth = 5;
     private int currentHealth = 1;
 
     public int health { get { return currentHealth; } }
 
-    // INVENCIBILIDADE
     public float timeInvincible = 2.0f;
     bool isInvincible;
     float damageCooldown;
@@ -28,8 +27,8 @@ public class PlayerController : MonoBehaviour
     {
         MoveAction.Enable();
         rigidbody2d = GetComponent<Rigidbody2D>();
+        animator = GetComponent<Animator>();
 
-        // ✅ proteção contra erro se UI ainda não existir
         if (UIHandler.instance != null)
         {
             UIHandler.instance.SetHealthValue(currentHealth / (float)maxHealth);
@@ -39,6 +38,9 @@ public class PlayerController : MonoBehaviour
     void Update()
     {
         move = MoveAction.ReadValue<Vector2>();
+
+        animator.SetFloat("MoveX", move.x);
+        animator.SetFloat("MoveY", move.y);
 
         if (isInvincible)
         {
@@ -57,23 +59,29 @@ public class PlayerController : MonoBehaviour
         rigidbody2d.MovePosition(position);
     }
 
-    public void ChangeHealth(int amount)
+  public void ChangeHealth(int amount)
+{
+    // NÃO deixa aplicar dano se invencível
+    if (amount < 0 && isInvincible)
+        return;
+
+    int oldHealth = currentHealth;
+
+    currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
+
+    // 🔥 SÓ SE PERDEU VIDA DE VERDADE
+    if (amount < 0 && currentHealth < oldHealth)
     {
-        if (amount < 0)
-        {
-            if (isInvincible)
-                return;
+        isInvincible = true;
+        damageCooldown = timeInvincible;
 
-            isInvincible = true;
-            damageCooldown = timeInvincible;
-        }
-
-        currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
-
-        // ✅ proteção contra null
-        if (UIHandler.instance != null)
-        {
-            UIHandler.instance.SetHealthValue(currentHealth / (float)maxHealth);
-        }
+        animator.ResetTrigger("Hit");
+        animator.SetTrigger("Hit");
     }
+
+    if (UIHandler.instance != null)
+    {
+        UIHandler.instance.SetHealthValue(currentHealth / (float)maxHealth);
+    }
+}
 }

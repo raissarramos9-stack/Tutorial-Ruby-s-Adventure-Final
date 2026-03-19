@@ -4,47 +4,56 @@ using UnityEngine;
 
 public class EnemyController : MonoBehaviour
 {
-    // Public variables
     public float speed;
     public bool vertical;
     public float changeTime = 3.0f;
 
-    // Private variables
     Rigidbody2D rigidbody2d;
+    Animator animator;
+    SpriteRenderer spriteRenderer;
+
     float timer;
     int direction = 1;
 
-    // Start is called before the first frame update
     void Start()
     {
         rigidbody2d = GetComponent<Rigidbody2D>();
+        animator = GetComponent<Animator>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
         timer = changeTime;
     }
 
-    // Update is called every frame
     void Update()
     {
         timer -= Time.deltaTime;
 
-        if (timer < 0)
+        if (timer <= 0)
         {
-            direction = -direction;
+            direction *= -1;
             timer = changeTime;
         }
     }
 
-    // FixedUpdate has the same call rate as the physics system
     void FixedUpdate()
     {
         Vector2 position = rigidbody2d.position;
 
         if (vertical)
         {
-            position.y = position.y + speed * direction * Time.fixedDeltaTime;
+            position.y += speed * direction * Time.fixedDeltaTime;
+
+            animator.SetFloat("MoveX", 0);
+            animator.SetFloat("MoveY", direction);
         }
         else
         {
-            position.x = position.x + speed * direction * Time.fixedDeltaTime;
+            position.x += speed * direction * Time.fixedDeltaTime;
+
+            animator.SetFloat("MoveX", direction);
+            animator.SetFloat("MoveY", 0);
+
+            spriteRenderer.flipX = direction < 0;
+            spriteRenderer.flipX = direction > 0;
         }
 
         rigidbody2d.MovePosition(position);
