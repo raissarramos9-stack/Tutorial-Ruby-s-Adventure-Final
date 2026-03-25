@@ -1,13 +1,14 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 public class UIHandler : MonoBehaviour
 {
+    private VisualElement m_Healthbar;
+    private VisualElement m_Container;
+
     public static UIHandler instance { get; private set; }
-
-    public PlayerController player;
-
-    private VisualElement healthBar;
 
     private void Awake()
     {
@@ -17,26 +18,32 @@ public class UIHandler : MonoBehaviour
     void Start()
     {
         UIDocument uiDocument = GetComponent<UIDocument>();
+        var root = uiDocument.rootVisualElement;
 
-        if (uiDocument != null)
-        {
-            healthBar = uiDocument.rootVisualElement.Q<VisualElement>("HealthBar");
-        }
+        m_Healthbar = root.Q<VisualElement>("HealthBar");
+        m_Container = root.Q<VisualElement>("HealthBarContainer");
 
-        // inicializa a barra
-        if (player != null && healthBar != null)
-        {
-            SetHealthValue((float)player.health / player.maxHealth);
-        }
+        // 🔥 espera layout ficar pronto
+        m_Container.RegisterCallback<GeometryChangedEvent>(OnGeometryReady);
     }
 
-    // ❌ REMOVIDO Update (não precisa mais)
+    void OnGeometryReady(GeometryChangedEvent evt)
+    {
+        SetHealthValue(0.4f); // 🔥 começa cheia
+    }
 
     public void SetHealthValue(float percentage)
     {
-        if (healthBar != null)
-        {
-            healthBar.style.width = Length.Percent(percentage * 100f);
-        }
+        if (m_Healthbar == null || m_Container == null)
+            return;
+
+        float containerWidth = m_Container.resolvedStyle.width;
+
+        float width = containerWidth * Mathf.Clamp01(percentage);
+
+        // 🔥 LIMITE REAL (não deixa passar nunca)
+     width = Mathf.Min(width, containerWidth - 6f);
+
+        m_Healthbar.style.width = Mathf.Max(0, width);
     }
 }

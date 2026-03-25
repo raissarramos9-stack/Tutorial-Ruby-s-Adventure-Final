@@ -3372,7 +3372,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69f45a46b0b7d8e4dbeb54a0ed79d834, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UIHandler
-  player: {fileID: 1664809455}
 --- !u!1 &1212373264
 GameObject:
   m_ObjectHideFlags: 0
@@ -3670,8 +3669,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
   speed: 1
-  vertical: 1
-  changeTime: 3
+  broken: 1
+  minX: -5
+  maxX: 5
+  minY: -3
+  maxY: 3
 --- !u!95 &1378422743
 Animator:
   serializedVersion: 7
@@ -4146,17 +4148,6 @@ Transform:
   - {fileID: 1220220959}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1664809455 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
-  m_PrefabInstance: {fileID: 8911622028188889152}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 249400050}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7f04dc00c3d229841bb508c1384d3943, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
 --- !u!95 &1664809460
 Animator:
   serializedVersion: 7
@@ -5235,6 +5226,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Enemy
       objectReference: {fileID: 0}
+    - target: {fileID: 2580447838164937416, guid: 40e2d69ebba8c0747a640f926e2d9dc0, type: 3}
+      propertyPath: m_TagString
+      value: Enemy
+      objectReference: {fileID: 0}
     - target: {fileID: 9118028863321236290, guid: 40e2d69ebba8c0747a640f926e2d9dc0, type: 3}
       propertyPath: m_FlipX
       value: 1
@@ -5266,6 +5261,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PlayerCharacter
       objectReference: {fileID: 0}
+    - target: {fileID: 3994375017894221958, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: m_Layer
+      value: 7
+      objectReference: {fileID: 0}
     - target: {fileID: 4714972195897478188, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
       propertyPath: m_SleepingMode
       value: 0
@@ -5277,6 +5276,82 @@ PrefabInstance:
     - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
       propertyPath: maxHealth
       value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: projectilePrefab
+      value: 
+      objectReference: {fileID: 4997142593453991775, guid: 82620891f1177b94f9e397f335316cfb, type: 3}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: FireAction.m_Name
+      value: Fire
+      objectReference: {fileID: 0}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: TalkAction.m_Name
+      value: Talk
+      objectReference: {fileID: 0}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: LaunchAction.m_Name
+      value: Launch
+      objectReference: {fileID: 0}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: FireAction.m_SingletonActionBindings.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: MoveAction.m_SingletonActionBindings.Array.size
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: LaunchAction.m_SingletonActionBindings.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: FireAction.m_SingletonActionBindings.Array.data[0].m_Id
+      value: 6e47a6f2-28dc-475d-bb3d-b33f8272f486
+      objectReference: {fileID: 0}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: MoveAction.m_SingletonActionBindings.Array.data[10].m_Id
+      value: bbfa7a78-bef0-40cb-b3d1-b0aff4250741
+      objectReference: {fileID: 0}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: FireAction.m_SingletonActionBindings.Array.data[0].m_Path
+      value: <Keyboard>/space
+      objectReference: {fileID: 0}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: LaunchAction.m_SingletonActionBindings.Array.data[0].m_Id
+      value: ee1e2d7c-6522-43c1-85bb-efeb817a5974
+      objectReference: {fileID: 0}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: MoveAction.m_SingletonActionBindings.Array.data[10].m_Path
+      value: <Keyboard>/space
+      objectReference: {fileID: 0}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: FireAction.m_SingletonActionBindings.Array.data[0].m_Action
+      value: Fire
+      objectReference: {fileID: 0}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: LaunchAction.m_SingletonActionBindings.Array.data[0].m_Path
+      value: <Keyboard>/space
+      objectReference: {fileID: 0}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: MoveAction.m_SingletonActionBindings.Array.data[10].m_Action
+      value: Move
+      objectReference: {fileID: 0}
+    - target: {fileID: 7835166982731740202, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: LaunchAction.m_SingletonActionBindings.Array.data[0].m_Action
+      value: Launch
+      objectReference: {fileID: 0}
+    - target: {fileID: 8177376918511837732, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8177376918511837732, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8177376918511837732, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.2
       objectReference: {fileID: 0}
     - target: {fileID: 8177376918511837732, guid: 591bf804b5fc2b94783dc06971c596fc, type: 3}
       propertyPath: m_LocalPosition.x
