@@ -29,21 +29,23 @@ public class PlayerController : MonoBehaviour
     public GameObject projectilePrefab;
     public InputAction LaunchAction;
 
-    // Raycast (NPC)
-    public InputAction TalkAction;
+    // 🔥 NPC (PROXIMIDADE)
+    public Transform npc;
+    public float interactionDistance = 2f;
+    private bool jaMostrou = false;
 
     void Start()
     {
         MoveAction.Enable();
         LaunchAction.Enable();
-        TalkAction.Enable();
 
         rigidbody2d = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
 
         currentHealth = maxHealth;
 
-        UIHandler.instance.SetHealthValue(currentHealth / (float)maxHealth);
+        if (UIHandler.instance != null)
+            UIHandler.instance.SetHealthValue(currentHealth / (float)maxHealth);
     }
 
     void Update()
@@ -71,11 +73,8 @@ public class PlayerController : MonoBehaviour
             Launch();
         }
 
-        // INTERAÇÃO COM NPC
-        if (TalkAction.WasPressedThisFrame())
-        {
-            FindFriend();
-        }
+        // 🔥 CHECA DISTÂNCIA DO NPC
+        CheckNPCDistance();
     }
 
     void FixedUpdate()
@@ -84,25 +83,32 @@ public class PlayerController : MonoBehaviour
         rigidbody2d.MovePosition(position);
     }
 
-    // 🔥 RAYCAST MELHORADO
-    void FindFriend()
+    // 🔥 DETECÇÃO AUTOMÁTICA
+   void CheckNPCDistance()
+{
+    if (npc == null) return;
+
+    float distance = Vector2.Distance(transform.position, npc.position);
+
+    if (distance < interactionDistance && !jaMostrou)
     {
-        Vector2 origem = rigidbody2d.position + Vector2.up * 0.2f;
+        Debug.Log("NPC por perto!");
 
-        // 🔴 linha vermelha pra ver o raycast
-        Debug.DrawRay(origem, moveDirection * 3f, Color.red, 1f);
+        NonPlayerCharacter npcScript = npc.GetComponent<NonPlayerCharacter>();
 
-        RaycastHit2D hit = Physics2D.Raycast(origem, moveDirection, 3f);
-
-        if (hit.collider != null)
+        if (npcScript != null && UIHandler.instance != null)
         {
-            Debug.Log("Achou: " + hit.collider.gameObject.name);
+            UIHandler.instance.DisplayDialogue(npcScript.dialogueText);
         }
-        else
-        {
-            Debug.Log("Nada encontrado");
-        }
+
+        jaMostrou = true;
     }
+
+    if (distance > interactionDistance)
+    {
+        jaMostrou = false;
+    }
+}
 
     public void ChangeHealth(int amount)
     {
@@ -118,7 +124,8 @@ public class PlayerController : MonoBehaviour
 
         currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
 
-        UIHandler.instance.SetHealthValue(currentHealth / (float)maxHealth);
+        if (UIHandler.instance != null)
+            UIHandler.instance.SetHealthValue(currentHealth / (float)maxHealth);
     }
 
     void Launch()

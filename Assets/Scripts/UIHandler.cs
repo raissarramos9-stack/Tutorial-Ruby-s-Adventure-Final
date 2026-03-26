@@ -1,49 +1,71 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 public class UIHandler : MonoBehaviour
 {
-    private VisualElement m_Healthbar;
-    private VisualElement m_Container;
+    public static UIHandler instance;
 
-    public static UIHandler instance { get; private set; }
+    private UIDocument uiDocument;
 
-    private void Awake()
+    public float displayTime = 4.0f;
+
+    private VisualElement m_NonPlayerDialogue;
+    private Label dialogueText;
+    private float m_TimerDisplay;
+
+    private ProgressBar healthBar;
+
+    void Awake()
     {
         instance = this;
     }
 
     void Start()
     {
-        UIDocument uiDocument = GetComponent<UIDocument>();
+        uiDocument = GetComponent<UIDocument>();
+
         var root = uiDocument.rootVisualElement;
 
-        m_Healthbar = root.Q<VisualElement>("HealthBar");
-        m_Container = root.Q<VisualElement>("HealthBarContainer");
+        m_NonPlayerDialogue = root.Q<VisualElement>("NPCDialogue");
+        dialogueText = root.Q<Label>();
 
-        // 🔥 espera layout ficar pronto
-        m_Container.RegisterCallback<GeometryChangedEvent>(OnGeometryReady);
+        if (m_NonPlayerDialogue != null)
+            m_NonPlayerDialogue.style.display = DisplayStyle.None;
+
+        healthBar = root.Q<ProgressBar>("HealthBar");
+
+        m_TimerDisplay = -1f;
     }
 
-    void OnGeometryReady(GeometryChangedEvent evt)
+    void Update()
     {
-        SetHealthValue(0.4f); // 🔥 começa cheia
+        if (m_TimerDisplay > 0f)
+        {
+            m_TimerDisplay -= Time.deltaTime;
+
+            if (m_TimerDisplay <= 0f)
+            {
+                if (m_NonPlayerDialogue != null)
+                    m_NonPlayerDialogue.style.display = DisplayStyle.None;
+            }
+        }
     }
 
-    public void SetHealthValue(float percentage)
+    public void DisplayDialogue(string text)
     {
-        if (m_Healthbar == null || m_Container == null)
-            return;
+        if (m_NonPlayerDialogue == null) return;
 
-        float containerWidth = m_Container.resolvedStyle.width;
+        m_NonPlayerDialogue.style.display = DisplayStyle.Flex;
 
-        float width = containerWidth * Mathf.Clamp01(percentage);
+        if (dialogueText != null)
+            dialogueText.text = text;
 
-        // 🔥 LIMITE REAL (não deixa passar nunca)
-     width = Mathf.Min(width, containerWidth - 6f);
+        m_TimerDisplay = displayTime;
+    }
 
-        m_Healthbar.style.width = Mathf.Max(0, width);
+    public void SetHealthValue(float value)
+    {
+        if (healthBar != null)
+            healthBar.value = value * 100;
     }
 }
