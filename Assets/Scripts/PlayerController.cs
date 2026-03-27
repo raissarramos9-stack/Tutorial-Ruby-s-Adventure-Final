@@ -4,6 +4,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(AudioSource))]
+[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(Animator))]
 public class PlayerController : MonoBehaviour
 {
     // Movement
@@ -15,7 +17,6 @@ public class PlayerController : MonoBehaviour
     // Health
     public int maxHealth = 5;
     int currentHealth;
-
     public int health { get { return currentHealth; } }
 
     // Invincibility
@@ -33,7 +34,6 @@ public class PlayerController : MonoBehaviour
 
     // Audio
     AudioSource audioSource;
-
     public AudioClip shootSound;
     public AudioClip hitSound;
 

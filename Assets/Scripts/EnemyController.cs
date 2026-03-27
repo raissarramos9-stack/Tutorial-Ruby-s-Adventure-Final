@@ -1,14 +1,21 @@
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(Animator))]
+[RequireComponent(typeof(SpriteRenderer))]
+[RequireComponent(typeof(AudioSource))]
 public class EnemyController : MonoBehaviour
 {
     public float speed = 2.0f;
     public bool broken = true;
 
+    // 🔥 PARTÍCULA
+    public ParticleSystem smokeEffect;
+
     private Rigidbody2D rigidbody2d;
     private Animator animator;
     private SpriteRenderer spriteRenderer;
-    private AudioSource audioSource; // 🔥 áudio
+    private AudioSource audioSource;
 
     private Vector2 direction = Vector2.right;
 
@@ -25,26 +32,23 @@ public class EnemyController : MonoBehaviour
         rigidbody2d = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
-        audioSource = GetComponent<AudioSource>(); // 🔥
+        audioSource = GetComponent<AudioSource>();
     }
 
     void FixedUpdate()
     {
-        // 🔥 CONSERTADO → PARADO PRA SEMPRE
         if (!broken)
         {
             StopEnemy();
             return;
         }
 
-        // 🔥 PAUSADO TEMPORÁRIO
         if (isPaused)
         {
             StopEnemy();
             return;
         }
 
-        // 🔥 MOVIMENTO NORMAL
         rigidbody2d.linearVelocity = direction * speed;
 
         animator.SetFloat("MoveX", direction.x);
@@ -62,7 +66,6 @@ public class EnemyController : MonoBehaviour
         if (!broken)
             return;
 
-        // 🔥 CONTROLE DA PAUSA
         if (isPaused)
         {
             pauseTimer -= Time.deltaTime;
@@ -92,7 +95,6 @@ public class EnemyController : MonoBehaviour
                 case 3:
                     direction = Vector2.down;
 
-                    // 🔥 PAUSA QUANDO DESCE
                     isPaused = true;
                     pauseTimer = pauseDuration;
                     break;
@@ -100,14 +102,12 @@ public class EnemyController : MonoBehaviour
         }
     }
 
-    // 🔥 COLISÃO COM PAREDES / TILEMAP
     void OnCollisionEnter2D(Collision2D collision)
     {
         direction = -direction;
         rigidbody2d.linearVelocity = direction * speed;
     }
 
-    // 🔥 FUNÇÃO PADRÃO PRA PARAR
     void StopEnemy()
     {
         rigidbody2d.linearVelocity = Vector2.zero;
@@ -127,6 +127,12 @@ public class EnemyController : MonoBehaviour
         if (audioSource != null)
         {
             audioSource.Stop();
+        }
+
+        // 🔥 PARA A FUMAÇA (IMPORTANTE)
+        if (smokeEffect != null)
+        {
+            smokeEffect.Stop();
         }
     }
 }

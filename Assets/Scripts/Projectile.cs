@@ -3,6 +3,10 @@ using UnityEngine;
 public class Projectile : MonoBehaviour
 {
     public float speed = 5f;
+
+    // 🔥 EXPLOSÃO
+    public GameObject explosionEffectPrefab;
+
     private Rigidbody2D rb;
 
     void Awake()
@@ -12,10 +16,8 @@ public class Projectile : MonoBehaviour
 
     void Start()
     {
-        // destrói depois de 2 segundos
         Destroy(gameObject, 2f);
 
-        // 🔥 ignora colisão com player
         GameObject player = GameObject.FindWithTag("Player");
 
         if (player != null)
@@ -32,19 +34,22 @@ public class Projectile : MonoBehaviour
 
     public void Launch(Vector2 direction)
     {
-        // 🔥 garante direção correta
         direction = direction.normalized;
-
         rb.linearVelocity = direction * speed;
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        // 🔥 só reage com inimigo
         EnemyController enemy = collision.GetComponent<EnemyController>();
 
         if (enemy != null)
         {
+            // 🔥 CRIA EXPLOSÃO NO IMPACTO
+            if (explosionEffectPrefab != null)
+            {
+                Instantiate(explosionEffectPrefab, transform.position, Quaternion.identity);
+            }
+
             enemy.Fix();
             Destroy(gameObject);
         }

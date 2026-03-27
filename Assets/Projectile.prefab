@@ -179,3 +179,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6962d5a8cb11e8046969476a08e1df14, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Projectile
+  speed: 5
+  explosionEffectPrefab: {fileID: 1804068353567095035, guid: f280c0cd93b490042b510de70a3c543d, type: 3}
