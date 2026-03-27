@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(AudioSource))]
 public class PlayerController : MonoBehaviour
 {
     // Movement
@@ -14,6 +15,7 @@ public class PlayerController : MonoBehaviour
     // Health
     public int maxHealth = 5;
     int currentHealth;
+
     public int health { get { return currentHealth; } }
 
     // Invincibility
@@ -29,10 +31,11 @@ public class PlayerController : MonoBehaviour
     public GameObject projectilePrefab;
     public InputAction LaunchAction;
 
-    // 🔥 NPC (PROXIMIDADE)
-    public Transform npc;
-    public float interactionDistance = 2f;
-    private bool jaMostrou = false;
+    // Audio
+    AudioSource audioSource;
+
+    public AudioClip shootSound;
+    public AudioClip hitSound;
 
     void Start()
     {
@@ -41,6 +44,7 @@ public class PlayerController : MonoBehaviour
 
         rigidbody2d = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+        audioSource = GetComponent<AudioSource>();
 
         currentHealth = maxHealth;
 
@@ -52,7 +56,7 @@ public class PlayerController : MonoBehaviour
     {
         move = MoveAction.ReadValue<Vector2>();
 
-        if (!Mathf.Approximately(move.x, 0.0f) || !Mathf.Approximately(move.y, 0.0f))
+        if (move != Vector2.zero)
         {
             moveDirection = move.normalized;
         }
@@ -64,7 +68,7 @@ public class PlayerController : MonoBehaviour
         if (isInvincible)
         {
             damageCooldown -= Time.deltaTime;
-            if (damageCooldown < 0)
+            if (damageCooldown <= 0)
                 isInvincible = false;
         }
 
@@ -72,9 +76,6 @@ public class PlayerController : MonoBehaviour
         {
             Launch();
         }
-
-        // 🔥 CHECA DISTÂNCIA DO NPC
-        CheckNPCDistance();
     }
 
     void FixedUpdate()
@@ -83,32 +84,13 @@ public class PlayerController : MonoBehaviour
         rigidbody2d.MovePosition(position);
     }
 
-    // 🔥 DETECÇÃO AUTOMÁTICA
-   void CheckNPCDistance()
-{
-    if (npc == null) return;
-
-    float distance = Vector2.Distance(transform.position, npc.position);
-
-    if (distance < interactionDistance && !jaMostrou)
+    public void PlaySound(AudioClip clip)
     {
-        Debug.Log("NPC por perto!");
-
-        NonPlayerCharacter npcScript = npc.GetComponent<NonPlayerCharacter>();
-
-        if (npcScript != null && UIHandler.instance != null)
+        if (clip != null)
         {
-            UIHandler.instance.DisplayDialogue(npcScript.dialogueText);
+            audioSource.PlayOneShot(clip);
         }
-
-        jaMostrou = true;
     }
-
-    if (distance > interactionDistance)
-    {
-        jaMostrou = false;
-    }
-}
 
     public void ChangeHealth(int amount)
     {
@@ -120,6 +102,8 @@ public class PlayerController : MonoBehaviour
             isInvincible = true;
             damageCooldown = timeInvincible;
             animator.SetTrigger("Hit");
+
+            PlaySound(hitSound);
         }
 
         currentHealth = Mathf.Clamp(currentHealth + amount, 0, maxHealth);
@@ -140,5 +124,13 @@ public class PlayerController : MonoBehaviour
         projectile.Launch(moveDirection);
 
         animator.SetTrigger("Launch");
+
+        PlaySound(shootSound);
+    }
+
+    void OnDisable()
+    {
+        MoveAction.Disable();
+        LaunchAction.Disable();
     }
 }

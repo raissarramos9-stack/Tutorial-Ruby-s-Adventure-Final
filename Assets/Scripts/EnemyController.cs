@@ -8,100 +8,125 @@ public class EnemyController : MonoBehaviour
     private Rigidbody2D rigidbody2d;
     private Animator animator;
     private SpriteRenderer spriteRenderer;
+    private AudioSource audioSource; // 🔥 áudio
 
-    private float directionX = 1;
-    private float directionY = 0;
+    private Vector2 direction = Vector2.right;
 
     private float timer = 0f;
     private float changeTime = 3f;
 
-    // LIMITES DA ÁREA
-    public float minX = -5f;
-    public float maxX = 5f;
-    public float minY = -3f;
-    public float maxY = 3f;
+    // pausa ao descer
+    private bool isPaused = false;
+    private float pauseTimer = 0f;
+    public float pauseDuration = 2f;
 
     void Start()
     {
         rigidbody2d = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        audioSource = GetComponent<AudioSource>(); // 🔥
     }
 
     void FixedUpdate()
     {
+        // 🔥 CONSERTADO → PARADO PRA SEMPRE
         if (!broken)
         {
+            StopEnemy();
             return;
         }
 
-        Vector2 direcao = new Vector2(directionX, directionY);
-
-        if (direcao.magnitude > 1)
+        // 🔥 PAUSADO TEMPORÁRIO
+        if (isPaused)
         {
-            direcao = direcao.normalized;
+            StopEnemy();
+            return;
         }
 
-        Vector2 position = rigidbody2d.position + direcao * speed * Time.fixedDeltaTime;
+        // 🔥 MOVIMENTO NORMAL
+        rigidbody2d.linearVelocity = direction * speed;
 
-        // LIMITA A ÁREA
-        position.x = Mathf.Clamp(position.x, minX, maxX);
-        position.y = Mathf.Clamp(position.y, minY, maxY);
+        animator.SetFloat("MoveX", direction.x);
+        animator.SetFloat("MoveY", direction.y);
+        animator.SetBool("Fixed", false);
 
-        animator.SetFloat("MoveX", direcao.x);
-        animator.SetFloat("MoveY", direcao.y);
-
-        if (direcao.x != 0)
+        if (direction.x != 0)
         {
-            spriteRenderer.flipX = direcao.x < 0;
+            spriteRenderer.flipX = direction.x < 0;
         }
-
-        rigidbody2d.MovePosition(position);
     }
 
     void Update()
     {
+        if (!broken)
+            return;
+
+        // 🔥 CONTROLE DA PAUSA
+        if (isPaused)
+        {
+            pauseTimer -= Time.deltaTime;
+
+            if (pauseTimer <= 0)
+            {
+                isPaused = false;
+            }
+
+            return;
+        }
+
         timer += Time.deltaTime;
 
         if (timer > changeTime)
         {
             timer = 0;
 
-            int direcao = Random.Range(0, 4);
+            int rand = Random.Range(0, 4);
 
-            switch (direcao)
+            switch (rand)
             {
-                case 0: // direita
-                    directionX = 1;
-                    directionY = 0;
-                    break;
+                case 0: direction = Vector2.right; break;
+                case 1: direction = Vector2.left; break;
+                case 2: direction = Vector2.up; break;
 
-                case 1: // esquerda
-                    directionX = -1;
-                    directionY = 0;
-                    break;
+                case 3:
+                    direction = Vector2.down;
 
-                case 2: // cima
-                    directionX = 0;
-                    directionY = 1;
-                    break;
-
-                case 3: // baixo
-                    directionX = 0;
-                    directionY = -1;
+                    // 🔥 PAUSA QUANDO DESCE
+                    isPaused = true;
+                    pauseTimer = pauseDuration;
                     break;
             }
         }
+    }
 
-        // BATE NO LIMITE E VOLTA (mais natural)
-        if (transform.position.x <= minX || transform.position.x >= maxX)
-        {
-            directionX *= -1;
-        }
+    // 🔥 COLISÃO COM PAREDES / TILEMAP
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        direction = -direction;
+        rigidbody2d.linearVelocity = direction * speed;
+    }
 
-        if (transform.position.y <= minY || transform.position.y >= maxY)
+    // 🔥 FUNÇÃO PADRÃO PRA PARAR
+    void StopEnemy()
+    {
+        rigidbody2d.linearVelocity = Vector2.zero;
+
+        animator.SetFloat("MoveX", 0);
+        animator.SetFloat("MoveY", 0);
+        animator.SetBool("Fixed", true);
+    }
+
+    public void Fix()
+    {
+        broken = false;
+
+        StopEnemy();
+
+        // 🔥 PARA O SOM
+        if (audioSource != null)
         {
-            directionY *= -1;
+            audioSource.Stop();
         }
     }
 }
